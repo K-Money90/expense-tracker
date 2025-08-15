@@ -20,10 +20,19 @@ import numpy as np
 import ollama
 
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///expenses.db'
+
+# Database configuration - use PostgreSQL on Render, SQLite locally
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    # Production: Use PostgreSQL on Render
+    app.config['SQLALCHEMY_DATABASE_URI'] = DATABASE_URL.replace('postgres://', 'postgresql://', 1)
+else:
+    # Development: Use SQLite
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///expenses.db'
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = 'static/uploads'
-app.config['SECRET_KEY'] = 'your-secret-key-change-in-production'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
 
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
@@ -93,9 +102,14 @@ categorizer = ExpenseCategorizer()
 class ExpenseDescriptionCleaner:
     def __init__(self):
         self.model = "llama3.2:1b"  # Lightweight model for 8GB Mac
+        self.ollama_available = not os.environ.get('OLLAMA_DISABLE', '').lower() in ['true', '1', 'yes']
         
     def clean_description(self, messy_description):
         """Clean up messy bank transaction descriptions using AI"""
+        # Skip AI if disabled (like on Render)
+        if not self.ollama_available:
+            return self._simple_cleanup(messy_description)
+            
         try:
             prompt = f"""Clean up this bank transaction description to make it human-readable. 
 Keep it short (under 50 characters) and focus on what was actually purchased or the merchant name.
@@ -603,4 +617,12 @@ def generate_sample_data():
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-    app.run(debug=True, port=5001, host='0.0.0.0')
+    
+    # Use different settings for development vs production
+    if os.environ.get('RENDER'):
+        # Production on Render
+        port = int(os.environ.get('PORT', 10000))
+        app.run(host='0.0.0.0', port=port, debug=False)
+    else:
+        # Development
+        app.run(debug=True, port=5001, host='0.0.0.0')
