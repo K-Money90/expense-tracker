@@ -53,7 +53,7 @@ A modern, multi-user expense tracking web application with AI-powered transactio
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/expense-tracker.git
+git clone https://github.com/K-Money90/expense-tracker.git
 cd expense-tracker
 ```
 

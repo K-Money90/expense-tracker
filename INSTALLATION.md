@@ -15,7 +15,7 @@ Before you begin, ensure you have:
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/yourusername/expense-tracker.git
+git clone https://github.com/K-Money90/expense-tracker.git
 cd expense-tracker
 ```
 
@@ -56,7 +56,7 @@ Visit: `http://localhost:5001`
 ### 1. Create Virtual Environment
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/expense-tracker.git
+git clone https://github.com/K-Money90/expense-tracker.git
 cd expense-tracker
 
 # Create virtual environment
